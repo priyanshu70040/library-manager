@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState } = React;
+
+        const LibraryManager = () => {
+            const [books, setBooks] = useState([]);
+            const [form, setForm] = useState({ title: '', author: '' });
+            const [editing, setEditing] = useState(null);
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if (editing) {
+                    setBooks(books.map(book => book.id === editing ? {...form, id: editing} : book));
+                    setEditing(null);
+                } else {
+                    setBooks([...books, { ...form, id: Date.now() }]);
+                }
+                setForm({ title: '', author: '' });
+            };
+
+            const deleteBook = (id) => setBooks(books.filter(book => book.id !== id));
+
+            const editBook = (book) => {
+                setForm({title: book.title, author: book.author});
+                setEditing(book.id);
+            };
+
+            return (
+                <div style={{padding: '20px'}}>
+                    <h2>Library Management</h2>
+                    <form onSubmit={handleSubmit}>
+                        <input 
+                            placeholder="Title" 
+                            value={form.title} 
+                            onChange={(e) => setForm({...form, title: e.target.value})} 
+                            required 
+                        />
+                        <input 
+                            placeholder="Author" 
+                            value={form.author} 
+                            onChange={(e) => setForm({...form, author: e.target.value})} 
+                            required 
+                        />
+                        <button type="submit">{editing ? 'Update' : 'Add'} Book</button>
+                    </form>
+                    
+                    <table border="1" style={{marginTop: '20px'}}>
+                        <thead>
+                            <tr><th>Title</th><th>Author</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody>
+                            {books.map(book => (
+                                <tr key={book.id}>
+                                    <td>{book.title}</td>
+                                    <td>{book.author}</td>
+                                    <td>
+                                        <button onClick={() => editBook(book)}>Edit</button>
+                                        <button onClick={() => deleteBook(book.id)}>Delete</button>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<LibraryManager />, document.getElementById('root'));
+    </script>
+</body>
+</html>
